@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ataraxis Void — Визуальное Портфолио</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080808;
+      --text: #F0F0F0;
+      --accent: #888888;
+      --overlay: rgba(0,0,0,0.3);
+    }
+
+    * { box-sizing: border-box; cursor: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cinzel', serif;
+      font-weight: 400; text-transform: uppercase; margin: 0;
+      line-height: 1;
+    }
+
+    .hero-name { font-size: 8vw; letter-spacing: 0.1em; color: #fff; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .section-title { font-size: 4vw; letter-spacing: 0.05em; }
+    .meta { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); display: block; margin-bottom: 1rem; }
+
+    section {
+      position: relative;
+      min-height: 90vh;
+      padding: 10vh 5vw;
+      display: flex; flex-direction: column; justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .container {
+      max-width: 1600px; margin: 0 auto; width: 100%; position: relative; z-index: 2;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+
+    .layer { will-change: transform; position: relative; }
+
+    .photo-frame {
+      position: relative;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .photo-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+      filter: brightness(0.9) contrast(1.1);
+    }
+
+    .photo-frame:hover img { transform: scale(1.05); filter: brightness(1); }
+
+    .caption {
+      position: absolute; bottom: 20px; left: -20px;
+      background: #fff; color: #000;
+      padding: 15px 30px;
+      font-family: 'Cinzel'; font-weight: 700;
+      z-index: 10;
+    }
+
+    #loader {
+      position: fixed; bottom: 30px; right: 30px; z-index: 999;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .rec-dot { width: 8px; height: 8px; background: red; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+    #webcam { position: fixed; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+
+<body>
+
+<video id="webcam" playsinline autoplay muted></video>
+
+<div id="loader">
+  <div class="rec-dot"></div>
+  <span id="status">INIT CAMERA...</span>
+</div>
+
+<!-- 1. HERO -->
+<section style="height: 100vh;">
+  <div class="layer" data-depth="0.02" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+    <div style="width: 100%; height: 100%; overflow: hidden;">
+      <img src="https://www.dropbox.com/scl/fi/mvnfqtt6rzsu27sh0b69d/b943c818-8d7e-4ad0-8908-9a212c95879e.png?rlkey=8mfbifj0uex397o5zcgw6zf5z&st=naqlgxq7&dl=1"
+           style="width: 100%; height: 100%; object-fit: cover; opacity: 0.4;">
+    </div>
+  </div>
+
+  <div class="container" style="text-align: center;">
+    <div class="layer" data-depth="0.08">
+      <span class="meta">Визуальное Портфолио</span>
+      <h1 class="hero-name">Ataraxis<br>Void</h1>
+    </div>
+
+    <div class="layer" data-depth="0.15" style="position: absolute; top: 50%; right: 10%; width: 200px; height: 300px;">
+      <div class="photo-frame" style="height: 100%;">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop">
+      </div>
+    </div>
+
+    <div class="layer" data-depth="0.12" style="position: absolute; bottom: -100px; left: 10%; width: 250px; height: 150px;">
+      <div class="photo-frame" style="height: 100%;">
+        <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?q=80&w=400&auto=format&fit=crop">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. STATEMENT -->
+<section>
+  <div class="container grid-2">
+    <div class="layer" data-depth="0.04">
+      <span class="meta">Философия</span>
+      <h2 class="section-title">В погоне<br>за тенью.</h2>
+      <br>
+      <p style="color: #aaa; line-height: 1.8; max-width: 400px;">
+        Фотография — это не про камеру. Это про взгляд.
+        Я снимаю моменты между моментами. Тишину внутри шума.
+      </p>
+    </div>
+
+    <div class="layer" data-depth="0.08">
+      <div class="photo-frame" style="height: 600px;">
+        <img src="https://www.dropbox.com/scl/fi/3pfvwuk7qbuu7lrh57k65/ChatGPT-Image-24-.-2026-.-22_43_52.png?rlkey=mhaapb7f8hv5q9djbsd6gual9&st=6phh2ty5&dl=1">
+      </div>
+      <div class="layer caption" data-depth="0.12">НАБЛЮДАТЕЛЬ</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. COLLECTION: FACES -->
+<section>
+  <div class="container">
+    <span class="meta layer" data-depth="0.02">Коллекция I</span>
+    <h2 class="layer section-title" data-depth="0.02" style="margin-bottom: 50px;">Лица и Формы</h2>
+
+    <div class="grid-3">
+      <div class="layer" data-depth="0.04" style="margin-top: 50px;">
+        <div class="photo-frame" style="height: 500px;">
+          <img src="https://www.dropbox.com/scl/fi/x99gvass2bwjsavamjj0y/6cb8ae2b-bd6d-4822-85e1-9d8fd12b97f6.png?rlkey=jsnk81ao98bjzwcjtu8fy9cu2&st=cqzed912&dl=1">
+        </div>
+        <div style="margin-top: 15px; font-size: 0.8rem;">АЙГЕРИМ // АЛМАТЫ</div>
+      </div>
+
+      <div class="layer" data-depth="0.08">
+        <div class="photo-frame" style="height: 500px;">
+          <img src="https://www.dropbox.com/scl/fi/4kq0wmrrpdiwfqyz13zlx/ChatGPT-Image-24-.-2026-.-22_49_13.png?rlkey=lg6opwb8ondfkxixk7pc81uqm&st=bxtdmbc9&dl=1">
+        </div>
+        <div style="margin-top: 15px; font-size: 0.8rem;">ДАНА // АСТАНА</div>
+      </div>
+
+      <div class="layer" data-depth="0.04" style="margin-top: 100px;">
+        <div class="photo-frame" style="height: 500px;">
+          <img src="https://www.dropbox.com/scl/fi/jt4yevuuk5eaajr62w135/546712f3-bd29-4947-807d-7090e140312f.png?rlkey=q8ck3vguizeahpyofty49ke5e&e=1&st=p7jk0873&dl=1">
+        </div>
+        <div style="margin-top: 15px; font-size: 0.8rem;">АРМАН // ШЫМКЕНТ</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FEATURED FULL WIDTH -->
+<section style="padding: 0; min-height: 100vh;">
+  <div class="layer" data-depth="0.03" style="position: absolute; width: 100%; height: 110%; top: -5%; left: 0;">
+    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2670&auto=format&fit=crop"
+         style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%);">
+  </div>
+
+  <div class="container" style="text-align: center; color: #fff; mix-blend-mode: difference;">
+    <div class="layer" data-depth="0.10">
+      <span class="meta" style="color: #fff;">Локация</span>
+      <h2 style="font-size: 10vw;">АЛМАТЫ</h2>
+      <p>СЪЁМКА 2024</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. COLLECTION: STREET / URBAN -->
+<section>
+  <div class="container">
+    <span class="meta layer" data-depth="0.02">Коллекция II</span>
+
+    <div style="position: relative; height: 80vh;">
+      <div class="layer" data-depth="0.04" style="position: absolute; left: 0; top: 10%; width: 400px; height: 300px;">
+        <div class="photo-frame" style="height: 100%;">
+          <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?q=80&w=600&auto=format&fit=crop">
+        </div>
+      </div>
+
+      <div class="layer" data-depth="0.10" style="position: absolute; right: 10%; top: 0; width: 400px; height: 600px; z-index: 2;">
+        <div class="photo-frame" style="height: 100%;">
+          <img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?q=80&w=600&auto=format&fit=crop">
+        </div>
+      </div>
+
+      <div class="layer" data-depth="0.15" style="position: absolute; left: 20%; bottom: 10%; width: 350px; height: 400px; z-index: 3;">
+        <div class="photo-frame" style="height: 100%;">
+          <img src="https://images.unsplash.com/photo-1767644712436-39dc6b87e677?q=80&w=1000&auto=format&fit=crop">
+        </div>
+        <div class="caption">НОЧНОЙ ТОКИО</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. GEAR -->
+<section style="background: #111;">
+  <div class="container grid-2">
+    <div class="layer" data-depth="0.02">
+      <h2 class="section-title">Инструменты</h2>
+    </div>
+
+    <div class="layer" data-depth="0.06" style="font-family: 'Cinzel'; font-size: 1.5rem; color: #888;">
+      <p style="border-bottom: 1px solid #333; padding: 20px 0;">Leica M6 TTL</p>
+      <p style="border-bottom: 1px solid #333; padding: 20px 0;">Hasselblad 500C/M</p>
+      <p style="border-bottom: 1px solid #333; padding: 20px 0;">Sony A7R V</p>
+      <p style="padding: 20px 0;">Kodak Portra 400</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. HIGH FASHION -->
+<section>
+  <div class="container">
+    <div style="text-align: center; margin-bottom: 50px;">
+      <span class="meta layer" data-depth="0.02">Коллекция III</span>
+      <h2 class="layer section-title" data-depth="0.02">Высокая Мода</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="layer" data-depth="0.05">
+        <div class="photo-frame" style="height: 700px;">
+          <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=800&auto=format&fit=crop">
+        </div>
+      </div>
+      <div class="layer" data-depth="0.08" style="margin-top: 150px;">
+        <div class="photo-frame" style="height: 500px;">
+          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop">
+        </div>
+        <p style="margin-top: 30px; font-size: 1.2rem; font-family: 'Cinzel';">"Элегантность — это отказ."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. VIDEO REEL -->
+<section style="height: 80vh; padding: 0;">
+  <div class="layer" data-depth="0.02" style="position: absolute; width: 100%; height: 100%;">
+    <div style="width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center;">
+      <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1920&auto=format&fit=crop"
+           style="width: 100%; height: 100%; object-fit: cover; opacity: 0.5;">
+      <div style="position: absolute; border: 1px solid #fff; border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; z-index: 10;">
+        <div style="width: 0; height: 0; border-top: 10px solid transparent; border-bottom: 10px solid transparent; border-left: 20px solid white; margin-left: 5px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="layer" data-depth="0.1" style="position: absolute; bottom: 50px; left: 50px; color: #fff;">
+    <span class="meta" style="color: #fff;">За кулисами</span>
+    <h3>Алматы, 2025</h3>
+  </div>
+</section>
+
+<!-- 9. CONTACT -->
+<section style="text-align: center;">
+  <div class="container">
+    <div class="layer" data-depth="0.04">
+      <span class="meta">Сотрудничество</span>
+      <h2 style="font-size: 6vw; margin: 30px 0;">Создадим вместе.</h2>
+    </div>
+
+    <div class="layer" data-depth="0.08">
+      <a href="#" style="font-family: 'Cinzel'; font-size: 2rem; color: #fff; text-decoration: none; border-bottom: 1px solid #333; padding-bottom: 10px;">
+        contact@ataraxis.kz
+      </a>
+    </div>
+
+    <div class="layer" data-depth="0.12" style="margin-top: 100px; display: flex; justify-content: center; gap: 40px;">
+      <span class="meta">Instagram</span>
+      <span class="meta">Telegram</span>
+      <span class="meta">ataraxis.kz</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FOOTER -->
+<section style="min-height: 20vh; background: #000; border: none;">
+  <div class="container" style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #444;">
+    <div class="layer" data-depth="0.01">© 2026 ATARAXIS VOID</div>
+    <div class="layer" data-depth="0.01">АЛМАТЫ / АСТАНА / ДУБАЙ</div>
+  </div>
+</section>
+
+<!-- WebGL Liquid Cursor Canvas — поверх всего, pointer-events: none чтобы не мешать -->
+<canvas id="liquid-cursor-canvas" style="
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+"></canvas>
+
+<script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// --- Liquid Cursor Params ---
+const cursorParams = {
+  pointsNumber: 12,
+  spring: 0.38,
+  friction: 0.52,
+  thickness: 14,
+  strength: 0.06,
+  rgbShift: 0.06
+};
+
+let cursorScene, cursorCamera, cursorRenderer, cursorMaterial;
+let cursorBgTexture, cursorDispTexture;
+let cursorBgCanvas, cursorBgCtx;
+let cursorDispCanvas, cursorDispCtx;
+let cursorBgImage = null;
+let cursorMouseMoved = false;
+
+const cursorPointer = { x: 0.5 * window.innerWidth, y: 0.5 * window.innerHeight };
+let cursorTrail = [];
+
+// Load the same mountain image used in section 4
+const CURSOR_IMAGE_URL = 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2670&auto=format&fit=crop';
+
+function loadCursorImage(url) {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = url;
+  img.onload = () => {
+    cursorBgImage = img;
+    if (!cursorScene) setupCursorWebGL();
+    else {
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      setupCursorBgCanvas(dpr);
+    }
+  };
+}
+
+function setupCursorBgCanvas(dpr) {
+  if (!cursorBgCanvas) {
+    cursorBgCanvas = document.createElement('canvas');
+    cursorBgCtx = cursorBgCanvas.getContext('2d');
+  }
+  const w = window.innerWidth * dpr;
+  const h = window.innerHeight * dpr;
+  cursorBgCanvas.width = w;
+  cursorBgCanvas.height = h;
+  cursorBgCtx.fillStyle = '#080808';
+  cursorBgCtx.fillRect(0, 0, w, h);
+
+  const imgRatio = cursorBgImage.width / cursorBgImage.height;
+  const canvasRatio = w / h;
+  let drawW, drawH, drawX, drawY;
+
+  if (imgRatio > canvasRatio) {
+    drawH = h; drawW = h * imgRatio;
+    drawX = (w - drawW) / 2; drawY = 0;
+  } else {
+    drawW = w; drawH = w / imgRatio;
+    drawX = 0; drawY = (h - drawH) / 2;
+  }
+  cursorBgCtx.drawImage(cursorBgImage, drawX, drawY, drawW, drawH);
+  if (cursorBgTexture) cursorBgTexture.needsUpdate = true;
+}
+
+function setupCursorWebGL() {
+  const dpr = Math.min(window.devicePixelRatio, 2);
+
+  setupCursorBgCanvas(dpr);
+
+  // Displacement canvas
+  cursorDispCanvas = document.createElement('canvas');
+  cursorDispCtx = cursorDispCanvas.getContext('2d');
+  cursorDispCanvas.width = window.innerWidth * dpr;
+  cursorDispCanvas.height = window.innerHeight * dpr;
+
+  // Init trail
+  cursorTrail = Array.from({ length: cursorParams.pointsNumber }, () => ({
+    x: cursorPointer.x, y: cursorPointer.y, dx: 0, dy: 0
+  }));
+
+  // Textures
+  cursorBgTexture = new THREE.CanvasTexture(cursorBgCanvas);
+  cursorBgTexture.minFilter = THREE.LinearFilter;
+  cursorBgTexture.magFilter = THREE.LinearFilter;
+  cursorBgTexture.generateMipmaps = false;
+
+  cursorDispTexture = new THREE.CanvasTexture(cursorDispCanvas);
+  cursorDispTexture.minFilter = THREE.LinearFilter;
+  cursorDispTexture.magFilter = THREE.LinearFilter;
+  cursorDispTexture.generateMipmaps = false;
+
+  // Scene
+  cursorScene = new THREE.Scene();
+  cursorCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const canvas = document.getElementById('liquid-cursor-canvas');
+  cursorRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  cursorRenderer.setSize(window.innerWidth, window.innerHeight);
+  cursorRenderer.setPixelRatio(dpr);
+  cursorRenderer.setClearColor(0x000000, 0); // transparent background
+
+  cursorMaterial = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: {
+      u_bg: { value: cursorBgTexture },
+      u_disp: { value: cursorDispTexture },
+      u_resolution: { value: new THREE.Vector2(window.innerWidth * dpr, window.innerHeight * dpr) },
+      u_strength: { value: cursorParams.strength },
+      u_rgbShift: { value: cursorParams.rgbShift }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform sampler2D u_bg;
+      uniform sampler2D u_disp;
+      uniform vec2 u_resolution;
+      uniform float u_strength;
+      uniform float u_rgbShift;
+
+      void main() {
+        vec2 uv = vUv;
+        vec2 texel = vec2(3.0 / u_resolution.x, 3.0 / u_resolution.y);
+
+        float disp = texture2D(u_disp, uv).r;
+
+        // Only render where there's displacement (the trail area)
+        if (disp < 0.01) {
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+          return;
+        }
+
+        float right  = texture2D(u_disp, uv + vec2(texel.x, 0.0)).r;
+        float left   = texture2D(u_disp, uv - vec2(texel.x, 0.0)).r;
+        float top    = texture2D(u_disp, uv + vec2(0.0, texel.y)).r;
+        float bottom = texture2D(u_disp, uv - vec2(0.0, texel.y)).r;
+
+        float dx = right - left;
+        float dy = top - bottom;
+        vec2 offset = vec2(dx, dy) * u_strength * 2.0;
+
+        float r = texture2D(u_bg, uv + offset * (1.0 + u_rgbShift)).r;
+        float g = texture2D(u_bg, uv + offset).g;
+        float b = texture2D(u_bg, uv + offset * (1.0 - u_rgbShift)).b;
+
+        // Alpha based on displacement strength for smooth fade
+        float alpha = smoothstep(0.01, 0.15, disp);
+        gl_FragColor = vec4(r, g, b, alpha);
+      }
+    `
+  });
+
+  const geo = new THREE.PlaneGeometry(2, 2);
+  cursorScene.add(new THREE.Mesh(geo, cursorMaterial));
+
+  // Events
+  window.addEventListener('mousemove', e => {
+    cursorMouseMoved = true;
+    cursorPointer.x = e.clientX;
+    cursorPointer.y = e.clientY;
+  });
+  window.addEventListener('touchmove', e => {
+    cursorMouseMoved = true;
+    cursorPointer.x = e.touches[0].clientX;
+    cursorPointer.y = e.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    const dpr2 = Math.min(window.devicePixelRatio, 2);
+    cursorRenderer.setSize(window.innerWidth, window.innerHeight);
+    cursorMaterial.uniforms.u_resolution.value.set(window.innerWidth * dpr2, window.innerHeight * dpr2);
+    setupCursorBgCanvas(dpr2);
+    cursorDispCanvas.width = window.innerWidth * dpr2;
+    cursorDispCanvas.height = window.innerHeight * dpr2;
+  });
+
+  animateCursor(0);
+}
+
+function animateCursor(t) {
+  requestAnimationFrame(animateCursor);
+  if (!cursorMaterial) return;
+
+  const dpr = Math.min(window.devicePixelRatio, 2);
+
+  // Idle motion if mouse not moved
+  if (!cursorMouseMoved) {
+    cursorPointer.x = (0.5 + 0.3 * Math.cos(0.002 * t) * Math.sin(0.005 * t)) * window.innerWidth;
+    cursorPointer.y = (0.5 + 0.2 * Math.cos(0.005 * t) + 0.1 * Math.cos(0.01 * t)) * window.innerHeight;
+  }
+
+  // Physics
+  cursorTrail.forEach((p, i) => {
+    const prev = i === 0 ? cursorPointer : cursorTrail[i - 1];
+    const spring = i === 0 ? 0.4 * cursorParams.spring : cursorParams.spring;
+    p.dx += (prev.x - p.x) * spring;
+    p.dy += (prev.y - p.y) * spring;
+    p.dx *= cursorParams.friction;
+    p.dy *= cursorParams.friction;
+    p.x += p.dx;
+    p.y += p.dy;
+  });
+
+  // Draw displacement map
+  cursorDispCtx.fillStyle = 'black';
+  cursorDispCtx.fillRect(0, 0, cursorDispCanvas.width, cursorDispCanvas.height);
+  cursorDispCtx.lineCap = 'round';
+  cursorDispCtx.lineJoin = 'round';
+  cursorDispCtx.shadowBlur = cursorParams.thickness * 0.2 * dpr;
+  cursorDispCtx.shadowColor = 'white';
+  cursorDispCtx.strokeStyle = 'white';
+  cursorDispCtx.beginPath();
+  cursorDispCtx.moveTo(cursorTrail[0].x * dpr, cursorTrail[0].y * dpr);
+
+  for (let i = 1; i < cursorTrail.length - 1; i++) {
+    const xc = 0.5 * (cursorTrail[i].x + cursorTrail[i + 1].x);
+    const yc = 0.5 * (cursorTrail[i].y + cursorTrail[i + 1].y);
+    cursorDispCtx.quadraticCurveTo(cursorTrail[i].x * dpr, cursorTrail[i].y * dpr, xc * dpr, yc * dpr);
+    cursorDispCtx.lineWidth = Math.max(1, cursorParams.thickness * dpr * ((cursorTrail.length - i) / cursorTrail.length));
+    cursorDispCtx.stroke();
+  }
+  cursorDispCtx.lineTo(cursorTrail[cursorTrail.length - 1].x * dpr, cursorTrail[cursorTrail.length - 1].y * dpr);
+  cursorDispCtx.stroke();
+
+  cursorDispTexture.needsUpdate = true;
+  cursorRenderer.render(cursorScene, cursorCamera);
+}
+
+loadCursorImage(CURSOR_IMAGE_URL);
+</script>
+
+<script>
+const CONFIG = {
+  SMOOTHING: 0.04,
+  SENSITIVITY: 5000
+};
+
+let model, video = document.getElementById('webcam');
+let status = document.getElementById('status');
+
+let target = { x: 0, y: 0 };
+let current = { x: 0, y: 0 };
+let base = { x: null, y: null };
+
+const layers = document.querySelectorAll('.layer');
+
+async function init() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 320, height: 240, facingMode: 'user' },
+      audio: false
+    });
+    video.srcObject = stream;
+    await new Promise(r => video.onloadedmetadata = r);
+    video.play();
+
+    model = await blazeface.load();
+    status.innerText = "TRACKING ACTIVE";
+    document.querySelector('.rec-dot').style.background = "#fff";
+
+    detect();
+    render();
+  } catch (e) {
+    console.error(e);
+    status.innerText = "CAM PERMISSION NEEDED";
+  }
+}
+
+async function detect() {
+  if (!model) return;
+  const preds = await model.estimateFaces(video, false);
+
+  if (preds.length > 0) {
+    const start = preds[0].topLeft;
+    const end = preds[0].bottomRight;
+    const cx = (start[0] + end[0]) / 2;
+    const cy = (start[1] + end[1]) / 2;
+
+    const nx = cx / video.videoWidth;
+    const ny = cy / video.videoHeight;
+
+    if (base.x === null) { base.x = nx; base.y = ny; }
+
+    target.x = nx - base.x;
+    target.y = -(ny - base.y);
+  }
+  setTimeout(detect, 30);
+}
+
+function lerp(start, end, amt) {
+  return (1 - amt) * start + amt * end;
+}
+
+function render() {
+  current.x = lerp(current.x, target.x, CONFIG.SMOOTHING);
+  current.y = lerp(current.y, target.y, CONFIG.SMOOTHING);
+
+  const viewHeight = window.innerHeight;
+
+  for (let i = 0; i < layers.length; i++) {
+    const layer = layers[i];
+    const rect = layer.getBoundingClientRect();
+    if (rect.top > viewHeight + 100 || rect.bottom < -100) continue;
+
+    const depth = parseFloat(layer.getAttribute('data-depth')) || 0.05;
+    const mx = current.x * depth * CONFIG.SENSITIVITY;
+    const my = current.y * depth * CONFIG.SENSITIVITY;
+
+    layer.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+  }
+
+  requestAnimationFrame(render);
+}
+
+init();
+</script>
+
+</body>
+</html>
